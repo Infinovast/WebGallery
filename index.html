@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Gallery</title>
+
+    <!-- favicon -->
+    <link rel="icon" type="image/x-icon"
+        href="https://test.fukit.cn/autoupload/f/iuEOQni2zzuMMYRTf6nfE5eTSV6iVu92cLoELHysEBo/20260428/3J58/256X256/favicon.ico">
+
+    <link rel="stylesheet" href="style.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- PhotoSwipe CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/photoswipe@5.4.3/dist/photoswipe.css">
+</head>
+
+<body>
+    <div class="screen-size-blocker" role="alert" aria-live="assertive">
+        <div class="screen-size-blocker__panel">
+            <img class="screen-size-blocker__logo"
+                src="https://test.fukit.cn/autoupload/f/iuEOQni2zzuMMYRTf6nfE5eTSV6iVu92cLoELHysEBo/20260412/yzhn/0X0/logo-1024.svg"
+                alt="Web Gallery 标志">
+            <div class="screen-size-blocker__title">当前屏幕暂不适配</div>
+            <div class="screen-size-blocker__text">请在宽度不小于 725px 的设备或窗口中打开 Web Gallery，以获得完整体验。</div>
+        </div>
+    </div>
+    <nav class="navbar">
+        <div class="nav-brand-group">
+            <button id="nav-home-button" class="nav-brand" type="button" title="返回欢迎页">
+                <img class="nav-brand__logo"
+                    src="https://test.fukit.cn/autoupload/f/iuEOQni2zzuMMYRTf6nfE5eTSV6iVu92cLoELHysEBo/20260412/yzhn/0X0/logo-1024.svg"
+                    alt="Web Gallery 标志">
+                <span class="nav-brand__text">Web Gallery</span>
+            </button>
+            <div id="global-status" class="global-status" data-state="idle" aria-live="polite">
+                <span class="global-status__light" aria-hidden="true"></span>
+                <span id="global-status-text" class="global-status__text">就绪</span>
+            </div>
+        </div>
+        <div class="nav-tabs">
+            <div class="nav-tabs-led" aria-hidden="true"></div>
+            <button class="tab-btn active" data-target="view-home" data-route="home">主页</button>
+            <button class="tab-btn" data-target="view-time" data-route="time">时间</button>
+            <button class="tab-btn" data-target="view-map" data-route="map">地图</button>
+            <button class="tab-btn" data-target="view-journey" data-route="travel">旅程</button>
+        </div>
+        <div class="nav-actions">
+            <button id="btn-theme-toggle" class="nav-action nav-theme-toggle" type="button" title="主题：跟随系统"
+                aria-label="主题：跟随系统" aria-pressed="false">
+                <span class="nav-theme-toggle__icon" aria-hidden="true"></span>
+                <span id="btn-theme-toggle-label" class="nav-theme-toggle__label">跟随系统</span>
+            </button>
+            <button id="btn-delete-cache" class="nav-action nav-delete-cache" title="删除本地缓存（thumbs 和 data.json）"
+                style="display:none">
+                <span class="nav-delete-cache__fill" aria-hidden="true"></span>
+                <span class="nav-delete-cache__label">删除缓存</span>
+            </button>
+            <button id="btn-organize-local" class="nav-action nav-progress-action" style="display:none"
+                title="用文件夹归类整理本地照片">
+                <span class="nav-progress-action__fill" aria-hidden="true"></span>
+                <span class="nav-progress-action__label">整理本地照片</span>
+            </button>
+            <button id="btn-open-local" class="nav-action" title="选择本地照片文件夹"><b>本地文件夹</b></button>
+        </div>
+    </nav>
+
+    <main class="content">
+        <section id="view-welcome" class="view-section view-section--welcome">
+            <div class="welcome-experience" id="welcome-experience">
+                <div class="welcome-glow welcome-glow--primary" aria-hidden="true"></div>
+                <div class="welcome-glow welcome-glow--secondary" aria-hidden="true"></div>
+                <aside class="welcome-rail" aria-hidden="true">
+                    <span class="welcome-rail__label">Welcome</span>
+                    <span class="welcome-rail__line"></span>
+                    <span class="welcome-rail__index is-active" data-screen="0">01</span>
+                    <span class="welcome-rail__index" data-screen="1">02</span>
+                    <span class="welcome-rail__index" data-screen="2">03</span>
+                </aside>
+                <div class="welcome-scroll" id="welcome-scroll">
+                    <section class="welcome-screen welcome-screen--hero" data-screen="0">
+                        <div class="welcome-screen__content">
+                            <div class="welcome-brand-mark" aria-label="Web Gallery 标识">
+                                <img class="welcome-brand-mark__logo"
+                                    src="https://test.fukit.cn/autoupload/f/iuEOQni2zzuMMYRTf6nfE5eTSV6iVu92cLoELHysEBo/20260412/yzhn/0X0/logo-1024.svg"
+                                    alt="Web Gallery 标志">
+                                <div class="welcome-brand-mark__text">
+                                    <span class="welcome-brand-mark__eyebrow">Private archive</span>
+                                    <strong>Web Gallery</strong>
+                                </div>
+                            </div>
+                            <div class="welcome-copy">
+                                <p class="welcome-copy__eyebrow">Memory interface</p>
+                                <h1 class="welcome-copy__title">用您的本地照片，生成一座个人专属影像馆。</h1>
+                                <p class="welcome-copy__body">从时间、地点到旅程轨迹，保留照片原本秩序，也让回看这件事变得从容。</p>
+                                <div class="welcome-advantages" aria-label="项目优势">
+                                    <article class="welcome-advantage">
+                                        <span class="welcome-advantage__title">全程本地处理</span>
+                                        <p>本地文件夹模式下，扫描、分析与浏览都在你的设备上完成。</p>
+                                    </article>
+                                    <article class="welcome-advantage">
+                                        <span class="welcome-advantage__title">隐私边界清晰</span>
+                                        <p>不依赖上传和同步链路，私人照片不必离开本机。</p>
+                                    </article>
+                                    <article class="welcome-advantage">
+                                        <span class="welcome-advantage__title">本地与预构建双模式</span>
+                                        <p>既能私密自用，也能把整理后的结果轻量部署到静态站点。</p>
+                                    </article>
+                                </div>
+                            </div>
+                            <div class="welcome-actions">
+                                <button id="welcome-open-local" class="welcome-primary-action"
+                                    type="button">打开本地文件夹</button>
+                                <a class="welcome-secondary-action" href="#/home">进入主页</a>
+                            </div>
+                        </div>
+                        <button class="welcome-scroll-cue" type="button" data-scroll-direction="next"
+                            aria-label="下滑到下一页">
+                            <span class="welcome-scroll-cue__label">继续下滑</span>
+                            <span class="welcome-scroll-cue__arrow" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                                    <path d="M6 9.5 12 15.5 18 9.5" fill="none" stroke="currentColor" stroke-width="1.8"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </span>
+                        </button>
+                    </section>
+                    <section class="welcome-screen welcome-screen--flow" data-screen="1">
+                        <div class="welcome-screen__content welcome-screen__content--tabs">
+                            <div class="welcome-copy welcome-copy--wide">
+                                <p class="welcome-copy__eyebrow">Four tabs</p>
+                                <h2 class="welcome-copy__subtitle">四个 Tab，提供四种方式走进您的个人相册。</h2>
+                                <p class="welcome-copy__body">
+                                    主页负责总览，时间负责回溯，地图负责定位，旅程负责串联。<br>把鼠标悬浮在卡片上看看？</p>
+                            </div>
+                            <div class="welcome-tab-grid" aria-label="四个 tab 说明">
+                                <article class="welcome-tab-card" tabindex="0">
+                                    <span class="welcome-tab-card__index">Home</span>
+                                    <h3>主页</h3>
+                                    <ul class="welcome-tab-card__keywords">
+                                        <li>相册数据概览</li>
+                                        <li>年、月时间分布</li>
+                                        <li>省、市空间分布</li>
+                                        <li>往年今日，为您回顾那些不经意的重合</li>
+                                    </ul>
+                                    <div class="welcome-tab-card__preview" aria-label="主页迷你预览">
+                                        <div class="welcome-mini-panel welcome-mini-panel--home">
+                                            <span class="welcome-mini-panel__metric">TIME / SPACE</span>
+                                            <div class="welcome-mini-bars" aria-hidden="true">
+                                                <span style="--bar-size: 76%"></span>
+                                                <span style="--bar-size: 48%"></span>
+                                                <span style="--bar-size: 62%"></span>
+                                            </div>
+                                        </div>
+                                        <div class="welcome-tab-card__details">
+                                            <span class="welcome-tab-card__detail">【时间分布】哪年的照片格外多？什么月份最爱拍照？</span>
+                                            <span class="welcome-tab-card__detail">【空间分布】快速识别常出现的城市与区域。</span>
+                                            <span class="welcome-tab-card__detail">【往年今日】改变视角，从不同年份的同一天纵览你的相册。</span>
+                                        </div>
+                                    </div>
+                                </article>
+                                <article class="welcome-tab-card" tabindex="0">
+                                    <span class="welcome-tab-card__index">Time</span>
+                                    <h3>时间</h3>
+                                    <ul class="welcome-tab-card__keywords">
+                                        <li>精心排版的瀑布照片墙</li>
+                                        <li>时间轴助你快速跳转</li>
+                                        <li>智能搜索，搜你所想</li>
+                                        <li>日期、定位和设备筛选</li>
+                                    </ul>
+                                    <div class="welcome-tab-card__preview" aria-label="时间迷你预览">
+                                        <div class="welcome-mini-panel welcome-mini-panel--time">
+                                            <span class="welcome-mini-panel__metric">Year / Month</span>
+                                            <div class="welcome-mini-timeline" aria-hidden="true">
+                                                <span></span>
+                                                <span></span>
+                                                <span></span>
+                                                <span></span>
+                                            </div>
+                                        </div>
+                                        <div class="welcome-tab-card__details">
+                                            <span class="welcome-tab-card__detail">Justified Layout
+                                                强力驱动，将横屏和竖屏照片整齐排列为瀑布流。</span>
+                                            <span class="welcome-tab-card__detail">已为您提前索引整个相册，简单键入关键词即可极速搜索。</span>
+                                            <span
+                                                class="welcome-tab-card__detail">用时间轴快速传送到目标时间，用日期和设备筛选器精确挑选心中所想。</span>
+                                        </div>
+                                    </div>
+                                </article>
+                                <article class="welcome-tab-card" tabindex="0">
+                                    <span class="welcome-tab-card__index">Map</span>
+                                    <h3>地图</h3>
+                                    <ul class="welcome-tab-card__keywords">
+                                        <li>自由观察不同尺度下的空间分布</li>
+                                        <li>街道图、卫星图等多种底图可选</li>
+                                        <li>照片簇聚合查看</li>
+                                    </ul>
+                                    <div class="welcome-tab-card__preview" aria-label="地图迷你预览">
+                                        <div class="welcome-mini-panel welcome-mini-panel--map">
+                                            <span class="welcome-mini-panel__metric">Geo clusters</span>
+                                            <div class="welcome-mini-map" aria-hidden="true">
+                                                <span></span>
+                                                <span></span>
+                                                <span></span>
+                                            </div>
+                                        </div>
+                                        <div class="welcome-tab-card__details">
+                                            <span class="welcome-tab-card__detail">打开地图，一眼看穿生活和旅行的地理脉络。</span>
+                                            <span class="welcome-tab-card__detail">随意放大缩小，随时点击照片簇，欣赏每一隅的风景和故事。</span>
+                                            <span class="welcome-tab-card__detail">把“这张是在哪拍的”从猜测变成直接定位。</span>
+                                        </div>
+                                    </div>
+                                </article>
+                                <article class="welcome-tab-card" tabindex="0">
+                                    <span class="welcome-tab-card__index">Journey</span>
+                                    <h3>旅程</h3>
+                                    <ul class="welcome-tab-card__keywords">
+                                        <li>智能行程识别</li>
+                                        <li>高度自定义的生成参数</li>
+                                        <li>可视化路线，走过的路，每一步都算数</li>
+                                    </ul>
+                                    <div class="welcome-tab-card__preview" aria-label="旅程迷你预览">
+                                        <div class="welcome-mini-panel welcome-mini-panel--journey">
+                                            <span class="welcome-mini-panel__metric">Route playback</span>
+                                            <div class="welcome-mini-route" aria-hidden="true">
+                                                <span></span>
+                                                <span></span>
+                                                <span></span>
+                                            </div>
+                                        </div>
+                                        <div class="welcome-tab-card__details">
+                                            <span class="welcome-tab-card__detail">自动识别城市串，结合时间信息还原完整旅程。</span>
+                                            <span class="welcome-tab-card__detail">不喜欢自动生成的旅程？亲自动手定制你的专属旅程。</span>
+                                            <span
+                                                class="welcome-tab-card__detail">是呆在某个地方疯狂拍拍拍，还是飞奔在旅途？旅程条上附有路线图供你回忆。</span>
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+                        <button class="welcome-scroll-cue" type="button" data-scroll-direction="next"
+                            aria-label="下滑到下一页">
+                            <span class="welcome-scroll-cue__label">继续下滑</span>
+                            <span class="welcome-scroll-cue__arrow" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                                    <path d="M6 9.5 12 15.5 18 9.5" fill="none" stroke="currentColor" stroke-width="1.8"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </span>
+                        </button>
+                    </section>
+                    <section class="welcome-screen welcome-screen--entry" data-screen="2">
+                        <div class="welcome-screen__content welcome-screen__content--entry">
+                            <div class="welcome-copy welcome-copy--entry">
+                                <p class="welcome-copy__eyebrow">Choose a mode</p>
+                                <h2 class="welcome-copy__subtitle">从本地文件夹开始，或浏览已经预构建好的静态相册。</h2>
+                                <p class="welcome-copy__body">本地模式会在浏览器中递归扫描照片、读取 EXIF、生成缩略图，并可将缓存回写到照片目录。<br>预构建模式则直接读取服务器上的相册，适合发布整理后的轻量相册。</p>
+                            </div>
+                            <div class="welcome-entry-actions">
+                                <button id="welcome-open-local-secondary" class="welcome-primary-action"
+                                    type="button">开始浏览本地照片</button>
+                                <a id="welcome-open-source-github" class="welcome-link-chip welcome-link-chip--icon"
+                                    href="https://github.com/" target="_blank" rel="noreferrer"
+                                    aria-label="GitHub 开源入口">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                        <path fill="currentColor"
+                                            d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.71.5.1.68-.22.68-.5 0-.24-.01-1.04-.01-1.88-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.67.35-1.12.63-1.37-2.22-.26-4.56-1.15-4.56-5.12 0-1.13.39-2.06 1.03-2.79-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.07A9.3 9.3 0 0 1 12 6.91c.85 0 1.71.12 2.51.35 1.91-1.35 2.75-1.07 2.75-1.07.55 1.42.2 2.47.1 2.73.64.73 1.03 1.66 1.03 2.79 0 3.98-2.34 4.85-4.57 5.11.36.32.68.95.68 1.92 0 1.39-.01 2.5-.01 2.84 0 .28.18.61.69.5A10.26 10.26 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
+                                    </svg>
+                                    <span>GitHub</span>
+                                </a>
+                                <a id="welcome-open-source-gitee" class="welcome-link-chip welcome-link-chip--icon"
+                                    href="https://gitee.com/" target="_blank" rel="noreferrer" aria-label="Gitee 开源入口">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                        <path fill="currentColor"
+                                            d="M3 12.5C3 6.7 6.5 3 12.16 3H21v6.03h-3.86V6.92h-4.98c-3.34 0-5.12 2.08-5.12 5.58 0 3.5 1.78 5.58 5.12 5.58h4.98v-2.56h-4.23v-3.06H21V21h-8.84C6.5 21 3 17.3 3 12.5Z" />
+                                    </svg>
+                                    <span>Gitee</span>
+                                </a>
+                                <a class="welcome-link-chip" href="README.md" target="_blank" rel="noreferrer">项目说明</a>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </section>
+        <section id="view-home" class="view-section active">
+            <div class="home-dashboard" id="home-dashboard">
+                <div class="home-dashboard__shell">
+                    <header class="home-dashboard__hero">
+                        <div class="home-dashboard__hero-main">
+                            <div class="home-dashboard__eyebrow">Memories</div>
+                            <h1 class="home-dashboard__title">主页</h1>
+                        </div>
+                        <div class="home-dashboard__stats" id="home-dashboard-stats"></div>
+                    </header>
+                    <div class="home-dashboard__grid">
+                        <div class="home-dashboard__main-column">
+                            <article class="home-card home-card--balanced">
+                                <div class="home-card__head">
+                                    <div>
+                                        <div class="home-card__eyebrow">Timeline</div>
+                                        <h2 class="home-card__title">时间分布</h2>
+                                    </div>
+                                    <div class="home-card__head-actions">
+                                        <div class="home-time-toggle" id="home-time-toggle" role="tablist"
+                                            aria-label="时间分布粒度">
+                                            <button class="home-time-toggle__btn is-active" type="button"
+                                                data-mode="year">按年</button>
+                                            <button class="home-time-toggle__btn" type="button"
+                                                data-mode="month">按月</button>
+                                        </div>
+                                        <div class="home-card__meta" id="home-time-meta"></div>
+                                    </div>
+                                </div>
+                                <div class="home-chart home-time-chart" id="home-time-chart"></div>
+                            </article>
+                            <article class="home-card home-card--balanced">
+                                <div class="home-card__head">
+                                    <div>
+                                        <div class="home-card__eyebrow">Geo</div>
+                                        <h2 class="home-card__title">空间分布</h2>
+                                    </div>
+                                    <div class="home-card__head-actions">
+                                        <div class="home-time-toggle" id="home-geo-toggle" role="tablist"
+                                            aria-label="空间分布粒度">
+                                            <button class="home-time-toggle__btn is-active" type="button"
+                                                data-mode="city">按市</button>
+                                            <button class="home-time-toggle__btn" type="button"
+                                                data-mode="province">按省</button>
+                                        </div>
+                                        <div class="home-card__meta" id="home-geo-meta"></div>
+                                    </div>
+                                </div>
+                                <div class="home-geo-list" id="home-geo-list"></div>
+                            </article>
+                        </div>
+                        <article class="home-card home-card--hero home-anniversary-card">
+                            <div class="home-anniversary-header">
+                                <div>
+                                    <div class="home-card__eyebrow">Anniversary</div>
+                                    <h2 class="home-card__title">往年今日</h2>
+                                </div>
+                            </div>
+                            <div class="home-anniversary-toolbar">
+                                <div class="home-anniversary-picker">
+                                    <div class="home-anniversary-picker__slot" id="home-anniversary-nav-prev"></div>
+                                    <label class="home-anniversary-picker__field" for="home-anniversary-date-input">
+                                        <span class="home-anniversary-picker__label">日期</span>
+                                        <input id="home-anniversary-date-input" type="text" inputmode="numeric"
+                                            placeholder="4月25日" autocomplete="off">
+                                    </label>
+                                    <div class="home-anniversary-picker__slot" id="home-anniversary-nav-next"></div>
+                                </div>
+                                <div class="home-card__meta" id="home-anniversary-meta"></div>
+                                <div class="home-anniversary-chip-row" id="home-anniversary-chip-row"></div>
+                            </div>
+                            <div class="home-anniversary-groups" id="home-anniversary-groups"></div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 视图 1: 时间瀑布流 -->
+        <section id="view-time" class="view-section">
+            <div id="local-progress" class="local-progress"></div>
+            <div class="time-filter-bar" id="time-filter-bar">
+                <div class="time-filter-bar__head">
+                    <div class="time-filter-bar__title-wrap">
+                        <div class="time-filter-bar__title">筛选照片</div>
+                        <div class="time-filter-summary" id="time-filter-summary">全部照片</div>
+                    </div>
+                    <div class="time-filter-summary time-filter-summary--range" id="time-filter-visible-range"></div>
+                    <button id="time-filter-toggle" class="time-filter-toggle" type="button" aria-expanded="true"
+                        aria-controls="time-filter-panel" title="收起或展开筛选栏">
+                        <span class="time-filter-toggle__icon" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <div class="time-filter-bar__panel" id="time-filter-panel">
+                    <div class="time-filter-bar__main">
+                        <label class="time-filter-field time-filter-field--search" for="time-filter-search">
+                            <span class="time-filter-field__label">搜索</span>
+                            <input id="time-filter-search" type="search" placeholder="文件名、路径、年月日、设备、城市..."
+                                autocomplete="off">
+                        </label>
+                        <label class="time-filter-field time-filter-field--date-from" for="time-filter-date-from">
+                            <span class="time-filter-field__label">开始日期</span>
+                            <input id="time-filter-date-from" type="date">
+                        </label>
+                        <label class="time-filter-field time-filter-field--date-to" for="time-filter-date-to">
+                            <span class="time-filter-field__label">结束日期</span>
+                            <input id="time-filter-date-to" type="date">
+                        </label>
+                        <label class="time-filter-field time-filter-field--select" for="time-filter-gps">
+                            <span class="time-filter-field__label">GPS</span>
+                            <select id="time-filter-gps">
+                                <option value="all">全部照片</option>
+                                <option value="with-gps">仅有定位</option>
+                                <option value="without-gps">仅无定位</option>
+                            </select>
+                        </label>
+                        <div class="time-filter-field time-filter-field--devices">
+                            <span class="time-filter-field__label">设备</span>
+                            <details id="time-filter-devices" class="time-filter-devices" aria-label="按设备多选筛选">
+                                <summary id="time-filter-devices-summary" class="time-filter-devices__summary">全部设备
+                                </summary>
+                                <div class="time-filter-devices__panel">
+                                    <button id="time-filter-devices-select-all" class="time-filter-devices__action"
+                                        type="button">全选</button>
+                                    <div id="time-filter-devices-options" class="time-filter-devices__options"></div>
+                                </div>
+                            </details>
+                        </div>
+                        <button id="time-filter-reset" class="time-filter-reset" type="button">清空</button>
+                    </div>
+                </div>
+            </div>
+            <div class="time-view-container">
+                <div class="photo-grid" id="photo-grid"></div>
+                <div class="timeline" id="timeline"></div>
+            </div>
+        </section>
+
+        <!-- 视图 2: 地图 -->
+        <section id="view-map" class="view-section">
+            <div id="map-container"></div>
+        </section>
+
+        <!-- 视图 3: 旅程 -->
+        <section id="view-journey" class="view-section">
+            <div class="journey-controls">
+                <div class="journey-controls-row">
+                    <div class="control-group home-info">
+                        <label>🏠 家的位置 <small>(默认选项根据照片密度推断)</small></label>
+                        <div class="home-select-row">
+                            <select id="home-select">
+                                <option value="" disabled selected>检测中...</option>
+                            </select>
+                            <button id="btn-pick-home-on-map" class="secondary-action-btn" type="button">地图选点</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label for="home-radius-slider">家的半径: <span id="home-radius-val">30</span> km</label>
+                        <input type="range" id="home-radius-slider" min="5" max="100" value="30" step="5">
+                    </div>
+                </div>
+                <div class="journey-controls-row">
+                    <div class="control-group">
+                        <label for="min-dist-slider">离家距离 ≥ <span id="min-dist-val">50</span> km</label>
+                        <input type="range" id="min-dist-slider" min="0" max="500" value="50" step="10">
+                    </div>
+                    <div class="control-group">
+                        <label for="min-duration-slider">时间跨度 ≥ <span id="min-duration-val">0</span> 小时</label>
+                        <input type="range" id="min-duration-slider" min="0" max="336" value="0" step="3">
+                    </div>
+                    <div class="control-group">
+                        <label for="min-photos-slider">最少照片 ≥ <span id="min-photos-val">3</span> 张</label>
+                        <input type="range" id="min-photos-slider" min="1" max="50" value="3">
+                    </div>
+                    <div class="control-group">
+                        <label for="max-gap-slider">旅途中最大间隔: <span id="max-gap-val">24</span> 小时</label>
+                        <input type="range" id="max-gap-slider" min="6" max="336" value="24" step="6">
+                    </div>
+                </div>
+            </div>
+            <div class="journey-list" id="journey-list"></div>
+        </section>
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Supercluster JS -->
+    <script src="https://unpkg.com/supercluster@8.0.1/dist/supercluster.min.js"></script>
+    <!-- Justified Layout JS -->
+    <script src="https://unpkg.com/justified-layout@4.1.0/dist/justified-layout.min.js"></script>
+    <!-- App JS (Module) -->
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>
